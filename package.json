@@ -53,6 +53,7 @@
     "gulp": "node --experimental-strip-types --max-old-space-size=8192 ./node_modules/gulp/bin/gulp.js",
     "electron": "node build/lib/electron.ts",
     "7z": "7z",
+    "update-win32-icons": "node --experimental-strip-types build/win32/app-icon.ts",
     "update-grammars": "node build/npm/update-all-grammars.ts",
     "update-localization-extension": "node build/npm/update-localization-extension.ts",
     "mixin-telemetry-docs": "node build/npm/mixin-telemetry-docs.ts",
