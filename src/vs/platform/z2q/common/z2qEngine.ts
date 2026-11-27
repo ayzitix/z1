@@ -52,6 +52,40 @@ export interface IZ2qEngineOverview {
 	readonly providerCount: number;
 }
 
+/**
+ * A chat (engine session). Chats belong to a directory: the engine groups them
+ * by `location.directory`, which is the only reliable key — `projectID` merges
+ * unrelated git checkouts and `subpath` is relative to a project root.
+ */
+export interface IZ2qEngineSession {
+	readonly id: string;
+	readonly title?: string;
+	/** Absolute directory the chat is bound to, as the engine reports it. */
+	readonly directory: string;
+	/** Path relative to the project root; present inside a git repository. */
+	readonly subpath?: string;
+	readonly projectId: string;
+	readonly created: number;
+	readonly updated: number;
+	readonly archived: boolean;
+}
+
+/** A directory the engine has seen. `time.active` drives the recent order. */
+export interface IZ2qEngineProject {
+	readonly id: string;
+	readonly directory: string;
+	readonly name?: string;
+	readonly vcs?: string;
+	readonly active: number;
+}
+
+export interface IZ2qEngineSessionsOptions {
+	/** Only chats bound to this exact directory. Omit for every directory. */
+	readonly directory?: string;
+	/** Include archived chats. Defaults to `false`. */
+	readonly archived?: boolean;
+}
+
 export interface IZ2qEngineService {
 	readonly _serviceBrand: undefined;
 
@@ -60,4 +94,16 @@ export interface IZ2qEngineService {
 
 	/** Health plus the lists the UI needs for its first screen. */
 	getOverview(): Promise<IZ2qEngineOverview>;
+
+	/**
+	 * Chats, newest activity first. One engine request per page: the pane groups
+	 * by `directory` locally rather than calling the engine per folder.
+	 */
+	listSessions(options?: IZ2qEngineSessionsOptions): Promise<readonly IZ2qEngineSession[]>;
+
+	/** Directories the engine has seen, most recently active first. */
+	listProjects(): Promise<readonly IZ2qEngineProject[]>;
+
+	/** Creates a chat bound to `directory`. The engine has no default title. */
+	createSession(input: { readonly directory: string; readonly title?: string }): Promise<IZ2qEngineSession>;
 }

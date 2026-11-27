@@ -253,6 +253,12 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 		this._onDidChange.fire(undefined); // Signal grid that size constraints changed
 	}
 
+	protected override get acceptsViewDrops(): boolean {
+		// z2q: the chat history pane is pinned here; a dropped view would have
+		// nowhere to go.
+		return false;
+	}
+
 	protected getCompositeBarOptions(): IPaneCompositeBarOptions {
 		const $this = this;
 		return {
@@ -263,6 +269,9 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 			icon: !this.configuration.showLabels,
 			orientation: ActionsOrientation.HORIZONTAL,
 			recomputeSizes: true,
+			// z2q: the secondary side bar hosts the chat history pane and nothing
+			// else, so it must not absorb a view or a container dragged onto it.
+			rejectForeignContainers: true,
 			activityHoverOptions: {
 				position: () => this.getCompositeBarPosition() === CompositeBarPosition.BOTTOM ? HoverPosition.ABOVE : HoverPosition.BELOW,
 			},

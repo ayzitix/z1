@@ -224,6 +224,7 @@ import './contrib/keybindings/electron-browser/systemWideKeybindings.contributio
 
 // z2q agent engine
 import './contrib/z2q/browser/z2qEngineStatus.contribution.js';
+import './contrib/z2q/browser/chatHistory/z2qChatHistory.contribution.js';
 
 //#endregion
 

@@ -6,8 +6,9 @@
 import { promises as fs } from 'fs';
 import { homedir } from 'os';
 import { join } from 'path';
+import type { Project, SessionInfo } from '@opencode/client';
 import { toErrorMessage } from '../../../base/common/errorMessage.js';
-import { IZ2qEngineAgent, IZ2qEngineInfo, IZ2qEngineOverview, IZ2qEngineService } from '../common/z2qEngine.js';
+import { IZ2qEngineAgent, IZ2qEngineInfo, IZ2qEngineOverview, IZ2qEngineProject, IZ2qEngineService, IZ2qEngineSession, IZ2qEngineSessionsOptions } from '../common/z2qEngine.js';
 
 type OpenCodeModule = typeof import('@opencode/client');
 type OpenCodeClient = ReturnType<OpenCodeModule['OpenCode']['make']>;
@@ -25,6 +26,19 @@ const REQUEST_TIMEOUT = 4000;
 
 /** The engine authenticates with HTTP basic; only the password is meaningful. */
 const BASIC_USER = 'opencode';
+
+/** Chats per request. The engine pages at 50 unless asked for more. */
+const SESSION_PAGE_SIZE = 100;
+
+/** A busy engine must not stream its whole history into the pane. */
+const SESSION_MAX = 200;
+
+/**
+ * Hard stop for cursor walking. `cursor.next` stays set while a page comes back
+ * full, so the engine needs one more request to say "that was the end"; five
+ * pages cover the cap even if the engine clamps the page size back to 50.
+ */
+const SESSION_MAX_PAGES = 5;
 
 interface IServiceFile {
 	readonly url?: string;
@@ -65,6 +79,28 @@ export async function resolveEngineEndpoint(): Promise<IEndpoint | undefined> {
 	return url && password ? { url, password } : undefined;
 }
 
+/**
+ * The engine compares directories byte for byte: a trailing separator matches
+ * nothing and a relative path is a 500. Both `listSessions` and `createSession`
+ * hand it what a file dialog gave us, so trim and drop one trailing separator.
+ * A root keeps its separator — without it the path turns relative.
+ */
+function normalizeDirectory(directory: string): string {
+	const trimmed = directory.trim();
+	const absolute = trimmed.startsWith('/') || trimmed.startsWith('\\') || /^[a-zA-Z]:[\\/]/.test(trimmed);
+	if (!absolute) {
+		return trimmed;
+	}
+
+	const last = trimmed.charAt(trimmed.length - 1);
+	if (last !== '/' && last !== '\\') {
+		return trimmed;
+	}
+
+	const stripped = trimmed.slice(0, -1);
+	return stripped.length === 0 || stripped.endsWith(':') ? trimmed : stripped;
+}
+
 export class Z2qEngineService implements IZ2qEngineService {
 
 	declare readonly _serviceBrand: undefined;
@@ -91,6 +127,73 @@ export class Z2qEngineService implements IZ2qEngineService {
 		]);
 
 		return { info, agents, modelCount, providerCount };
+	}
+
+	async listSessions(options?: IZ2qEngineSessionsOptions): Promise<readonly IZ2qEngineSession[]> {
+		try {
+			const client = await this.connect();
+			if (!client) {
+				return [];
+			}
+
+			const directory = options?.directory ? normalizeDirectory(options.directory) : undefined;
+			const sessions: IZ2qEngineSession[] = [];
+			let cursor: string | undefined;
+
+			for (let page = 0; page < SESSION_MAX_PAGES; page++) {
+				const result = await client.session.list({
+					...(directory ? { directory } : {}),
+					...(cursor ? { cursor } : {}),
+					archived: options?.archived ?? false,
+					limit: SESSION_PAGE_SIZE
+				});
+
+				for (const session of result.data) {
+					sessions.push(toEngineSession(session));
+				}
+
+				cursor = result.cursor?.next ?? undefined;
+				if (!cursor || sessions.length >= SESSION_MAX) {
+					break;
+				}
+			}
+
+			return sessions.sort((a, b) => b.updated - a.updated);
+		} catch {
+			return []; // an unreachable or unhappy engine means "no chats", and this class has no logger
+		}
+	}
+
+	async listProjects(): Promise<readonly IZ2qEngineProject[]> {
+		try {
+			const client = await this.connect();
+			if (!client) {
+				return [];
+			}
+
+			const projects = await client.project.list();
+			return projects.map(toEngineProject).sort((a, b) => b.active - a.active);
+		} catch {
+			return [];
+		}
+	}
+
+	async createSession(input: { readonly directory: string; readonly title?: string }): Promise<IZ2qEngineSession> {
+		try {
+			const client = await this.connect();
+			if (!client) {
+				throw new Error('no engine endpoint is configured');
+			}
+
+			const session = await client.session.create({
+				location: { directory: normalizeDirectory(input.directory) },
+				...(input.title ? { title: input.title } : {})
+			});
+			return toEngineSession(session);
+		} catch (error) {
+			// The pane reports this to the user, so it has to carry a readable reason.
+			throw new Error(`The z2q engine could not create a chat: ${toErrorMessage(error)}`);
+		}
 	}
 
 	private async collectAgents(client: OpenCodeClient): Promise<IZ2qEngineAgent[]> {
@@ -191,4 +294,28 @@ export class Z2qEngineService implements IZ2qEngineService {
 function countOf(result: unknown): number {
 	const data = (result as { data?: unknown }).data;
 	return Array.isArray(data) ? data.length : 0;
+}
+
+/** Plain JSON only: the pane receives these through an IPC proxy. */
+function toEngineSession(session: SessionInfo): IZ2qEngineSession {
+	return {
+		id: session.id,
+		...(typeof session.title === 'string' ? { title: session.title } : {}),
+		directory: session.location.directory,
+		...(typeof session.subpath === 'string' ? { subpath: session.subpath } : {}),
+		projectId: session.projectID,
+		created: session.time.created,
+		updated: session.time.updated,
+		archived: !!session.time.archived
+	};
+}
+
+function toEngineProject(project: Project): IZ2qEngineProject {
+	return {
+		id: project.id,
+		directory: project.canonical,
+		...(typeof project.name === 'string' ? { name: project.name } : {}),
+		...(typeof project.vcs === 'string' ? { vcs: project.vcs } : {}),
+		active: project.time.active
+	};
 }

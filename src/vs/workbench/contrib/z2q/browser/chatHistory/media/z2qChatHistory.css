@@ -1,0 +1,238 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) z1. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/*
+ * The Chat History pane: a Cursor-like list of folders and the chats bound to
+ * them, for the secondary side bar.
+ *
+ * Chrome only: everything is scoped under .z2q-chat-history, the class the pane
+ * puts on its own body element, so no other view is affected. Colours come from
+ * the side bar theme variables; the one border is the separator under the
+ * Work/Code switch.
+ *
+ * Rhythm: 8px pane padding, 22px rows, 12px text.
+ */
+
+.z2q-chat-history {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding: 0;
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--vscode-sideBar-foreground);
+	background-color: var(--vscode-sideBar-background);
+}
+
+/* --- Work / Code switch --- */
+
+.z2q-chat-history > .z2q-chat-history-header {
+	flex: none;
+	padding: 8px;
+	border-bottom: 1px solid color-mix(in srgb, var(--vscode-sideBar-foreground) 12%, transparent);
+}
+
+.z2q-chat-history > .z2q-chat-history-header .monaco-custom-radio {
+	width: 100%;
+}
+
+/* --- Toolbar --- */
+
+.z2q-chat-history > .z2q-chat-history-toolbar {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 8px 4px 8px;
+}
+
+.z2q-chat-history > .z2q-chat-history-toolbar > .z2q-chat-history-toolbar-spacer {
+	flex: 1 1 auto;
+}
+
+.z2q-chat-history .z2q-chat-history-history-button {
+	min-width: 22px;
+	padding: 0 2px;
+}
+
+.z2q-chat-history .z2q-chat-history-new-chat {
+	flex: none;
+}
+
+/* --- Strip with the chat the openChat command recorded --- */
+
+.z2q-chat-history > .z2q-chat-history-strip {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 22px;
+	padding: 0 8px;
+	color: var(--vscode-descriptionForeground);
+}
+
+.z2q-chat-history > .z2q-chat-history-strip > .z2q-chat-history-strip-icon {
+	flex: none;
+	font-size: 12px;
+}
+
+.z2q-chat-history > .z2q-chat-history-strip > .z2q-chat-history-strip-title {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* --- Folder and chat list --- */
+
+.z2q-chat-history > .z2q-chat-history-list {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding: 2px 4px 8px 4px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.z2q-chat-history .z2q-chat-history-folder {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	padding: 0 4px;
+	border-radius: 4px;
+	cursor: pointer;
+	user-select: none;
+}
+
+.z2q-chat-history .z2q-chat-history-folder:hover {
+	background-color: var(--vscode-list-hoverBackground);
+}
+
+.z2q-chat-history .z2q-chat-history-folder.selected {
+	color: var(--vscode-list-activeSelectionForeground, var(--vscode-sideBar-foreground));
+	background-color: var(--vscode-list-activeSelectionBackground);
+}
+
+.z2q-chat-history .z2q-chat-history-folder:focus-visible,
+.z2q-chat-history .z2q-chat-history-chat:focus-visible,
+.z2q-chat-history .z2q-chat-history-more:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: -1px;
+}
+
+.z2q-chat-history .z2q-chat-history-twisty,
+.z2q-chat-history .z2q-chat-history-folder-icon,
+.z2q-chat-history .z2q-chat-history-vcs {
+	flex: none;
+	font-size: 14px;
+	color: var(--vscode-descriptionForeground);
+}
+
+.z2q-chat-history .z2q-chat-history-twisty {
+	font-size: 12px;
+}
+
+.z2q-chat-history .z2q-chat-history-folder-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-weight: 500;
+}
+
+.z2q-chat-history .z2q-chat-history-folder-count {
+	flex: none;
+	font-size: 11px;
+	color: var(--vscode-descriptionForeground);
+	font-variant-numeric: tabular-nums;
+}
+
+.z2q-chat-history .z2q-chat-history-chat {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	height: 22px;
+	padding: 0 4px 0 18px;
+	border-radius: 4px;
+	cursor: pointer;
+	user-select: none;
+}
+
+.z2q-chat-history .z2q-chat-history-chat:hover {
+	background-color: var(--vscode-list-hoverBackground);
+}
+
+.z2q-chat-history .z2q-chat-history-chat.active {
+	color: var(--vscode-list-activeSelectionForeground, var(--vscode-sideBar-foreground));
+	background-color: var(--vscode-list-activeSelectionBackground);
+}
+
+.z2q-chat-history .z2q-chat-history-chat-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.z2q-chat-history .z2q-chat-history-chat-subpath {
+	flex: 0 1 auto;
+	max-width: 40%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 11px;
+	color: var(--vscode-descriptionForeground);
+}
+
+.z2q-chat-history .z2q-chat-history-chat-time {
+	flex: none;
+	font-size: 11px;
+	color: var(--vscode-descriptionForeground);
+	font-variant-numeric: tabular-nums;
+}
+
+.z2q-chat-history .z2q-chat-history-more {
+	display: flex;
+	flex: none;
+	align-items: center;
+	height: 22px;
+	padding: 0 4px 0 18px;
+	border-radius: 4px;
+	cursor: pointer;
+	color: var(--vscode-descriptionForeground);
+}
+
+.z2q-chat-history .z2q-chat-history-more:hover {
+	background-color: var(--vscode-list-hoverBackground);
+}
+
+/* --- Empty states --- */
+
+.z2q-chat-history > .z2q-chat-history-empty {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 24px 16px;
+	text-align: center;
+}
+
+.z2q-chat-history > .z2q-chat-history-empty > .z2q-chat-history-empty-title {
+	color: var(--vscode-sideBar-foreground);
+}
+
+.z2q-chat-history > .z2q-chat-history-empty > .z2q-chat-history-empty-detail {
+	font-size: 11px;
+	line-height: 1.4;
+	color: var(--vscode-descriptionForeground);
+}

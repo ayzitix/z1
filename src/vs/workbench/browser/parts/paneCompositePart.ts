@@ -110,6 +110,14 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 
 	private static readonly MIN_COMPOSITE_BAR_WIDTH = 50;
 
+	/**
+	 * z2q: parts that host a fixed pane of their own refuse drops of other views
+	 * and containers, instead of offering themselves as a drop area.
+	 */
+	protected get acceptsViewDrops(): boolean {
+		return true;
+	}
+
 	get snap(): boolean {
 		// Always allow snapping closed
 		// Only allow dragging open if the panel contains view containers
@@ -276,7 +284,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 			this.emptyPaneMessageElement!.style.backgroundColor = backgroundColor;
 		};
 
-		if (this.viewDescriptorService.canMoveViews()) {
+		if (this.viewDescriptorService.canMoveViews() && this.acceptsViewDrops) {
 			this._register(CompositeDragAndDropObserver.INSTANCE.registerTarget(this.element, {
 				onDragOver: (e) => {
 					EventHelper.stop(e.eventData, true);
@@ -373,7 +381,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		this.titleContainer = parent;
 
 		const titleLabel = super.createTitleLabel(parent);
-		this.titleLabelElement!.draggable = this.viewDescriptorService.canMoveViews();
+		this.titleLabelElement!.draggable = this.viewDescriptorService.canMoveViews() && this.acceptsViewDrops;
 		const draggedItemProvider = (): { type: 'view' | 'composite'; id: string } => {
 			const activeViewlet = this.getActivePaneComposite()!;
 			return { type: 'composite', id: activeViewlet.getId() };

@@ -660,8 +660,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		const activityBar = this.getPart(Parts.ACTIVITYBAR_PART);
 		const sideBar = this.getPart(Parts.SIDEBAR_PART);
 		const auxiliaryBar = this.getPart(Parts.AUXILIARYBAR_PART);
-		const newPositionValue = (position === Position.LEFT) ? 'left' : 'right';
-		const oldPositionValue = (position === Position.RIGHT) ? 'left' : 'right';
+		const newPositionValue = 'right';
+		const oldPositionValue = 'left';
 		const panelAlignment = this.getPanelAlignment();
 		const panelPosition = this.getPanelPosition();
 

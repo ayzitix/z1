@@ -41,11 +41,30 @@ export class CompositeDragAndDrop implements ICompositeDragAndDrop {
 		private orientation: ActionsOrientation,
 		private openComposite: (id: string, focus?: boolean) => Promise<IPaneComposite | null>,
 		private moveComposite: (from: string, to: string, before?: Before2D) => void,
-		private getItems: () => ICompositeBarItem[]
+		private getItems: () => ICompositeBarItem[],
+		/**
+		 * z2q: the secondary side bar hosts a single pane of our own and must not
+		 * absorb views or containers dragged onto it, so this bar refuses foreign
+		 * drags instead of moving them in.
+		 */
+		private readonly rejectForeignContainers: boolean = false
 	) { }
 
 	drop(data: CompositeDragAndDropData, targetCompositeId: string | undefined, originalEvent: DragEvent, before?: Before2D): void {
 		const dragData = data.getData();
+
+		if (this.rejectForeignContainers) {
+			// z2q: a drop can arrive even when canDrop() said no, because the
+			// observer reports drag-over separately from drop.
+			if (dragData.type === 'view') {
+				return;
+			}
+
+			const draggedContainer = this.viewDescriptorService.getViewContainerById(dragData.id);
+			if (!draggedContainer || this.viewDescriptorService.getViewContainerLocation(draggedContainer) !== this.targetContainerLocation) {
+				return;
+			}
+		}
 
 		if (dragData.type === 'composite') {
 			const currentContainer = this.viewDescriptorService.getViewContainerById(dragData.id)!;
@@ -120,10 +139,15 @@ export class CompositeDragAndDrop implements ICompositeDragAndDrop {
 				return dragData.id !== targetCompositeId;
 			}
 
-			return true;
+			// ... across locations, unless this bar refuses foreign containers
+			return !this.rejectForeignContainers;
 		} else {
 
 			// Dragging an individual view
+			if (this.rejectForeignContainers) {
+				return false;
+			}
+
 			const viewDescriptor = this.viewDescriptorService.getViewDescriptorById(dragData.id);
 
 			// ... that cannot move

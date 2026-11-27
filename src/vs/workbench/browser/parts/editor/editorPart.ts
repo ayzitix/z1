@@ -1197,9 +1197,9 @@ export class EditorPart extends Part<IEditorPartMemento> implements IEditorPart,
 		const openPartAtPosition = (position: Position) => {
 			if (!this.layoutService.isVisible(Parts.PANEL_PART) && position === this.layoutService.getPanelPosition()) {
 				this.layoutService.setPartHidden(false, Parts.PANEL_PART);
-			} else if (!this.layoutService.isVisible(Parts.AUXILIARYBAR_PART) && position === (this.layoutService.getSideBarPosition() === Position.RIGHT ? Position.LEFT : Position.RIGHT)) {
-				this.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
 			}
+			// z2q: the secondary side bar is not offered as a drop area, so dragging
+			// an editor to the opposite edge must not pop it open.
 		};
 
 		const clearAllTimeouts = () => {
