@@ -9,7 +9,7 @@
 | Node.js | 24.18.0 (`.nvmrc`) |
 | Python | 3.11 |
 
-## Dependencies (Arch Linux)
+## Dependencies (Linux)
 
 ```bash
 sudo pacman -S --needed git jq nodejs npm python gcc make pkg-config \
@@ -47,6 +47,63 @@ Run:
 ```bash
 ./z1-linux-x64/bin/z1
 ```
+
+## Dependencies (Windows)
+
+| item | value |
+|---|---|
+| Node.js | 24.18.0 (`.nvmrc`); `build/npm/preinstall.ts` refuses another major |
+| Visual Studio Build Tools 2022 | MSVC x64 C++ workload (native modules) |
+| Windows SDK | `signtool.exe` (the win32 packing step strips Authenticode) |
+| Python | 3.12 |
+
+```bash
+fnm install 24.18.0     # or any 24.x, the wrapper finds it
+```
+
+`signtool.exe` ships with the Windows SDK but is not on `PATH` in a normal
+shell, and the win32 packing step calls it before `rcedit` rewrites the PE
+resources, so the wrapper adds
+`C:\Program Files (x86)\Windows Kits\10\bin\<ver>\x64` itself.
+
+## Build (Windows x64)
+
+```bash
+# from the repository root, in Git Bash
+./z1-build-win.sh
+```
+
+The script picks an installed Node.js 24.x when `node` is something else, adds
+the newest Windows SDK `bin` directory to `PATH` for `signtool.exe`, installs
+the dependencies when `node_modules` has no install state, and runs the packing
+task by hand:
+
+```bash
+npm install
+npm run gulp -- vscode-win32-x64-min
+```
+
+Result:
+
+```text
+z1-win32-x64/
+  z1.exe
+  bin/z1.cmd
+  resources/app/product.json
+```
+
+Run:
+
+```bash
+./z1-win32-x64/z1.exe                    # window
+./z1-win32-x64/bin/z1.cmd --version      # CLI: version and commit
+```
+
+The gulp task writes `VSCode-win32-x64` next to the source tree; the script
+renames it to `z1-win32-x64`. The minified bundle is produced straight from
+`src/` by `build/next`, so a separate client compile is not part of packaging
+(`npm run typecheck-client` is the type check, `npm run compile` fills `out/`
+for the extension host and for launching from source).
 
 ## Branding and themes
 
