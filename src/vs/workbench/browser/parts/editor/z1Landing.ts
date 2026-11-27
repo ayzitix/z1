@@ -68,14 +68,14 @@ export class Z1LandingScreen extends Disposable {
 		const brand = append(content, $('.z1-landing-brand'));
 		const logo = this._register(new Z1Watermark());
 		append(brand, logo.element);
-		append(brand, $('span.z1-landing-name', {}, 'z1'));
+		append(brand, $('span.z1-landing-name', {}, 'z2q'));
 
 		// Actions.
 		const grid = append(content, $('.z1-landing-grid'));
 		this.addCard(grid, 'folder', localize('z1.landing.openProject', "Open project"), () => void this.openProject(), 'z1-landing-primary');
 		this.addCard(grid, 'repo', localize('z1.landing.cloneRepo', "Clone repo"), () => void this.commandService.executeCommand('git.clone'));
 		this.addCard(grid, 'terminal', localize('z1.landing.connectSsh', "Connect via SSH"), () => void this.connectViaSSH());
-		this.addCard(grid, 'info', localize('z1.landing.about', "About z1"), () => void this.commandService.executeCommand('workbench.action.showAboutDialog'));
+		this.addCard(grid, 'info', localize('z1.landing.about', "About z2q"), () => void this.commandService.executeCommand('workbench.action.showAboutDialog'));
 
 		// Recent projects (filled asynchronously).
 		this.recentContainer = append(content, $('.z1-landing-recent'));

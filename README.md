@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/hero-dark.svg">
-    <img src="branding/hero-light.svg" alt="z1 editor" width="100%">
+    <img src="branding/hero-light.svg" alt="z2q editor" width="100%">
   </picture>
 </p>
 
@@ -13,12 +13,12 @@
 
 **A code editor built from the VS Code source, with its own engine.**
 
-z1 is a custom code editor built on the **Visual Studio Code** source (1.143.1)
-with VSCodium's freedom-preserving patches and z1 branding.
+z2q is a custom code editor built on the **Visual Studio Code** source (1.143.1)
+with VSCodium's freedom-preserving patches and its own branding.
 
 It is not a wrapper around a prebuilt VSCode: this repository contains the
 application source itself (`src/`, `extensions/`, `build/`, `resources/`) plus
-the z1 brand assets and themes.
+the brand assets and themes.
 
 ## What is different
 
@@ -26,12 +26,12 @@ the z1 brand assets and themes.
   defaults to disabled, and `product.json` configures no telemetry or update
   endpoint.
 - No Microsoft Marketplace: extensions come from **Open VSX**.
-- z1 branding: window/app title, icon, launch command, data folder (`~/.z1`).
+- Branding: window/app title, icon, launch command, data folder (`~/.z2q`).
 - Themes: **z1 Ocean** (white surfaces, black accents, default light),
   **z1 Default** (neutral dark, default dark), and **z1 Soft**.
 - Cursor-style Welcome screen with `Open project`, `Clone repo`,
-  `Connect via SSH`, and `About z1` cards.
-- Empty-editor watermark: rotating z1 body, cursor-tracking eyes, static eyes.
+  `Connect via SSH`, and `About z2q` cards.
+- Empty-editor watermark: rotating body, cursor-tracking eyes, static eyes.
 - Strict 90-degree UI (all border radii are 0).
 - Activity Bar is fixed to the top.
 
@@ -96,7 +96,7 @@ A full `./z1-build.sh` is only needed for a new portable artifact.
 | `build/` | build system |
 | `resources/` | icons and Linux packaging resources |
 | `branding/` | z1 logo, PNG/ICO sizes, watermarks, theme JSON sources |
-| `product.json` | z1 product identity (name, gallery, URLs) |
+| `product.json` | z2q product identity (name, gallery, URLs) |
 | `package.json` | source package metadata |
 
 ## Documentation
@@ -106,6 +106,6 @@ Architecture, commands, decisions and gotchas live in
 
 ## License and attribution
 
-z1 is distributed under the MIT license. It is based on Microsoft's Visual
+z2q is distributed under the MIT license. It is based on Microsoft's Visual
 Studio Code and on VSCodium's patches. See [LICENSE.txt](LICENSE.txt) and
 [NOTICE.md](NOTICE.md).

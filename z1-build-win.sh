@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the z1 portable editor for Windows x64 from Git Bash.
 #
-# Produces ../z1-win32-x64/z1.exe (app) and ../z1-win32-x64/bin/z1.cmd (CLI).
+# Produces ../z2q-win32-x64/z2q.exe (app) and ../z2q-win32-x64/bin/z2q.cmd (CLI).
 # Requires: Node.js 24.x, Visual Studio Build Tools with the C++ workload, the
 # Windows SDK (signtool.exe), Python 3 and about 7 GB of free disk space.
 set -euo pipefail
@@ -63,7 +63,8 @@ if [[ -z "${src}" ]]; then
 	exit 1
 fi
 
-out="../z1-win32-x64"
+out="../z2q-win32-x64"
 rm -rf "${out}"
 mv "${src}" "${out}"
-printf 'built %s\n' "$(cd "${out}" && pwd)/z1.exe"
+application_name="$(node -e "process.stdout.write(require('./product.json').applicationName)")"
+printf 'built %s\n' "$(cd "${out}" && pwd)/${application_name}.exe"

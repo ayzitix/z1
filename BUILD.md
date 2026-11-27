@@ -86,36 +86,46 @@ npm run gulp -- vscode-win32-x64-min
 Result:
 
 ```text
-z1-win32-x64/
-  z1.exe
-  bin/z1.cmd
+z2q-win32-x64/
+  z2q.exe
+  bin/z2q.cmd
   resources/app/product.json
 ```
 
 Run:
 
 ```bash
-./z1-win32-x64/z1.exe                    # window
-./z1-win32-x64/bin/z1.cmd --version      # CLI: version and commit
+./z2q-win32-x64/z2q.exe                    # window
+./z2q-win32-x64/bin/z2q.cmd --version      # CLI: version and commit
 ```
 
 The gulp task writes `VSCode-win32-x64` next to the source tree; the script
-renames it to `z1-win32-x64`. The minified bundle is produced straight from
+renames it to `z2q-win32-x64`. The minified bundle is produced straight from
 `src/` by `build/next`, so a separate client compile is not part of packaging
 (`npm run typecheck-client` is the type check, `npm run compile` fills `out/`
 for the extension host and for launching from source).
 
 ## Branding and themes
 
-- `product.json` defines the product as `z1` (name, app name, data folder,
-  icon name, URL protocol, Open VSX gallery, z1 issue/license URLs).
+- `product.json` defines the product as `z2q` (name, app name, data folder,
+  icon name, URL protocol, Open VSX gallery) and points the issue, license and
+  documentation URLs at the `ayzitix/z1` repository, which keeps its name.
 - `resources/linux/code.png` / `code.svg` are the app/window icons.
 - `src/vs/workbench/browser/media/code-icon.svg` is the title-bar/tab mark.
 - `src/vs/workbench/browser/parts/editor/media/letterpress-*.svg` are the
   empty-editor watermarks.
 - `extensions/theme-defaults/themes/z1-*.json` are the built-in themes;
   `z1 Default` is the default dark theme (`workbenchThemeService.ts`).
-- `branding/` keeps the source assets and theme originals.
+- `branding/` keeps the source assets and theme originals: `z1-{16..512}.png`
+  and `z1.svg` are the mark, `z1-mark-white.svg` / `z1-mark-dark.svg` the two
+  contrasts.
+- `resources/win32/code.ico` is generated, not hand-drawn:
+  `npm run update-win32-icons` renders the mark from `branding/z1-512.png` onto
+  the theme's near-black rounded plate (the mark is white, so a bare frame
+  vanishes on a light taskbar) and writes the `16, 20, 24, 32, 40, 48, 64, 96,
+  128, 256` frames plus the two store logos. The packaging tasks and the
+  electron download keep the `code.ico` file name; only the content follows the
+  brand. Pass `--plain` for transparent frames.
 
 ## Known notes
 
