@@ -35,6 +35,11 @@ export interface IMenuBarOptions {
 	compactMode?: IMenuDirection;
 	actionRunner?: IActionRunner;
 	getCompactMenuActions?: () => IAction[];
+	/**
+	 * Keeps at most this many titles in the bar and pushes the rest into the overflow menu,
+	 * the same menu the bar uses when the titles no longer fit.
+	 */
+	maxVisibleMenus?: number;
 }
 
 export interface MenuBarMenu {
@@ -488,7 +493,12 @@ export class MenuBar extends Disposable {
 		this.numMenusShown = 0;
 
 		const showableMenus = this.menus.filter(menu => menu.buttonElement !== undefined && menu.titleElement !== undefined) as (MenuBarMenuWithElements & { titleElement: HTMLElement; buttonElement: HTMLElement })[];
+		const maxVisibleMenus = this.options.maxVisibleMenus;
 		for (const menuBarMenu of showableMenus) {
+			if (!full && maxVisibleMenus !== undefined && this.numMenusShown >= maxVisibleMenus) {
+				full = true;
+			}
+
 			if (!full) {
 				const size = menuBarMenu.buttonElement.offsetWidth;
 				if (currentSize + size > sizeAvailable) {

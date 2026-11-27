@@ -681,6 +681,9 @@ export class CustomMenubarControl extends MenubarControl {
 			getKeybinding: (action) => this.keybindingService.lookupKeybinding(action.id),
 			alwaysOnMnemonics: this.alwaysOnMnemonics,
 			compactMode: this.currentCompactMenuMode,
+			// z2q: File, Edit, Selection and View stay in the bar, Go/Run/Terminal/Help
+			// collapse into the '...' overflow menu (and the title bar keeps the room).
+			maxVisibleMenus: 4,
 			getCompactMenuActions: () => {
 				if (!isWeb) {
 					return []; // only for web
