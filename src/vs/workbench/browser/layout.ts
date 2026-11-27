@@ -3216,7 +3216,10 @@ class LayoutStateModel extends Disposable {
 			return !oldValue;
 		}
 
-		return this.configurationService.getValue(LayoutSettings.ACTIVITY_BAR_LOCATION) !== ActivityBarPosition.DEFAULT;
+		// z2q: only an explicit `hidden` hides the activity bar. The value is undefined when
+		// the setting is not registered (it is `included: false`), and comparing against
+		// DEFAULT used to hide the bar for every profile that never set it.
+		return this.configurationService.getValue(LayoutSettings.ACTIVITY_BAR_LOCATION) === ActivityBarPosition.HIDDEN;
 	}
 
 	private setRuntimeValueAndFire<T extends StorageKeyType>(key: RuntimeStateKey<T>, value: T): void {

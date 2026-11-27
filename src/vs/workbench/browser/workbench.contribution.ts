@@ -673,12 +673,13 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			},
 			[LayoutSettings.ACTIVITY_BAR_LOCATION]: {
 				'type': 'string',
-				'enum': ['top'],
-				'default': 'top',
+				'enum': ['default', 'hidden'],
+				'default': 'default',
 				'included': false,
 				'markdownDescription': localize({ comment: ['This is the description for a setting'], key: 'activityBarLocation' }, "Controls the location of the Activity Bar relative to the Primary and Secondary Side Bars."),
 				'enumDescriptions': [
-					localize('workbench.activityBar.location.top', "Show the Activity Bar on top of the Primary and Secondary Side Bars.")
+					localize('workbench.activityBar.location.default', "Show the Activity Bar beside the Primary and Secondary Side Bars."),
+					localize('workbench.activityBar.location.hidden', "Hide the Activity Bar.")
 				],
 				agentsWindow: { default: 'top', readOnly: true },
 			},
