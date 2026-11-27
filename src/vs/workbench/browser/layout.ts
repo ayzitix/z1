@@ -2987,6 +2987,9 @@ class LayoutStateModel extends Disposable {
 
 		if (configurationChangeEvent.affectsConfiguration(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION)) {
 			this.setRuntimeValueAndFire(LayoutStateKeys.SIDEBAR_POSITON, Position.RIGHT);
+			if (this.configurationService.getValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION) !== 'right') {
+				this.configurationService.updateValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION, 'right');
+			}
 		}
 	}
 
@@ -3024,6 +3027,14 @@ class LayoutStateModel extends Disposable {
 		this.stateCache.set(LayoutStateKeys.ACTIVITYBAR_HIDDEN.name, this.isActivityBarHidden());
 		this.stateCache.set(LayoutStateKeys.STATUSBAR_HIDDEN.name, !this.configurationService.getValue(LegacyWorkbenchLayoutSettings.STATUSBAR_VISIBLE));
 		this.stateCache.set(LayoutStateKeys.SIDEBAR_POSITON.name, Position.RIGHT);
+
+		// z2q: the primary side bar is pinned to the right, so the setting has to say so.
+		// `config.workbench.sideBar.location` drives the title bar icons, their order and
+		// the move commands; a stale 'left' would draw a left-panel icon for the panel
+		// that is actually on the right.
+		if (this.configurationService.getValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION) !== 'right') {
+			this.configurationService.updateValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION, 'right');
+		}
 
 		// Set dynamic defaults: part sizing and side bar visibility
 		const auxiliaryBarForceMaximized = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED);
