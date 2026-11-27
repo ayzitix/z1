@@ -650,12 +650,12 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		this.updateWindowBorder();
 	}
 
-	private setSideBarPosition(position: Position): void {
+	private setSideBarPosition(_requestedPosition: Position): void {
 		// z2q: the primary side bar (Explorer through Extensions) always lives on the
 		// right. The setting, the legacy move commands and layout state restored from
 		// an older workspace can only ask for the left, so the request is pinned here
 		// rather than checked at every caller.
-		position = Position.RIGHT;
+		const position: Position = Position.RIGHT;
 
 		const activityBar = this.getPart(Parts.ACTIVITYBAR_PART);
 		const sideBar = this.getPart(Parts.SIDEBAR_PART);
