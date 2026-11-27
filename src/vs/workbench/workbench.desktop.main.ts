@@ -83,6 +83,7 @@ import './services/checksum/electron-browser/checksumService.js';
 import '../platform/remote/electron-browser/sharedProcessTunnelService.js';
 import './services/tunnel/electron-browser/tunnelService.js';
 import '../platform/diagnostics/electron-browser/diagnosticsService.js';
+import '../platform/z2q/electron-browser/z2qEngineService.js';
 import '../platform/profiling/electron-browser/profilingService.js';
 import '../platform/telemetry/electron-browser/customEndpointTelemetryService.js';
 import '../platform/remoteTunnel/electron-browser/remoteTunnelService.js';
@@ -220,6 +221,9 @@ import './contrib/keybindingsExport/electron-browser/keybindingsExport.contribut
 
 // System-wide (OS global) Keybindings
 import './contrib/keybindings/electron-browser/systemWideKeybindings.contribution.js';
+
+// z2q agent engine
+import './contrib/z2q/browser/z2qEngineStatus.contribution.js';
 
 //#endregion
 

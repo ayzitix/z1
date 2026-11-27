@@ -27,6 +27,8 @@ import { IConfigurationService } from '../../../platform/configuration/common/co
 import { ConfigurationService } from '../../../platform/configuration/common/configurationService.js';
 import { IDiagnosticsService } from '../../../platform/diagnostics/common/diagnostics.js';
 import { DiagnosticsService } from '../../../platform/diagnostics/node/diagnosticsService.js';
+import { IZ2qEngineService } from '../../../platform/z2q/common/z2qEngine.js';
+import { Z2qEngineService } from '../../../platform/z2q/node/z2qEngineService.js';
 import { IDownloadService } from '../../../platform/download/common/download.js';
 import { DownloadService } from '../../../platform/download/common/downloadService.js';
 import { INativeEnvironmentService } from '../../../platform/environment/common/environment.js';
@@ -394,6 +396,9 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		// Diagnostics
 		services.set(IDiagnosticsService, new SyncDescriptor(DiagnosticsService, undefined, false /* proxied to other processes */));
 
+		// z2q agent engine
+		services.set(IZ2qEngineService, new SyncDescriptor(Z2qEngineService, undefined, false /* proxied to other processes */));
+
 		// Settings Sync
 		services.set(IUserDataSyncAccountService, new SyncDescriptor(UserDataSyncAccountService, undefined, true));
 		services.set(IUserDataSyncLogService, new SyncDescriptor(UserDataSyncLogService, undefined, true));
@@ -467,6 +472,10 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		// Diagnostics
 		const diagnosticsChannel = ProxyChannel.fromService(accessor.get(IDiagnosticsService), this._store);
 		this.server.registerChannel('diagnostics', diagnosticsChannel);
+
+		// z2q agent engine
+		const z2qEngineChannel = ProxyChannel.fromService(accessor.get(IZ2qEngineService), this._store);
+		this.server.registerChannel('z2qEngine', z2qEngineChannel);
 
 		// Extension Tips
 		const extensionTipsChannel = new ExtensionTipsChannel(accessor.get(IExtensionTipsService));
